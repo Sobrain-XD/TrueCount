@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Franchise Counter for AniList</title>
+<meta name="description" content="How many anime franchises have you really watched? Seasons, movies and OVAs count as one.">
+<meta property="og:title" content="Franchise Counter for AniList"><meta property="og:description" content="How many anime franchises have you really watched?">
+<meta name="theme-color" content="#0b1622">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1622;--card:#151f2e;--fg:#dbe5f0;--mut:#8ba0b2;--acc:#3db4f2;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.5 Overpass,system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:75rem;margin:auto;padding:clamp(1.5rem,6vw,4rem) max(1rem,env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+h1{margin:0;font-size:clamp(1.8rem,5vw,2.75rem);font-weight:800;line-height:1.15}h1 span{color:var(--acc)}p{color:var(--mut)}
+input,button,select{font:inherit;color:inherit;border:0;border-radius:.4rem;padding:.7rem 1rem;min-height:2.9rem;background:var(--card)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;font-weight:600;transition:transform .15s var(--ease),filter .15s}button:active{transform:scale(.96)}button:hover{filter:brightness(1.15)}button:disabled{opacity:.6;cursor:wait}
+form{display:flex;flex-wrap:wrap;gap:.5rem;max-width:34rem}#u{flex:1 1 12rem;min-width:0}#go{background:var(--acc);color:#06121c;flex:1 0 6rem;max-width:100%}
+fieldset{border:0;padding:0;margin:1rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem;min-width:0}legend{color:var(--mut);padding:0;margin-bottom:.4rem}
+fieldset label{position:relative;cursor:pointer}fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+fieldset span{display:block;padding:.45rem .9rem;border-radius:2rem;background:var(--card);color:var(--mut);transition:background .2s,color .2s}
+fieldset input:checked+span{background:var(--acc);color:#06121c;font-weight:600}fieldset input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.stats{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin:1.5rem 0;color:var(--mut)}.stats b{display:block;font-size:clamp(2.5rem,9vw,4rem);font-weight:800;line-height:1.1;color:var(--acc);font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}#q{flex:1 1 14rem;min-width:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,42%),1fr));gap:1.5rem 1rem}
+.tile{background:none;padding:0;text-align:left;font-weight:600;font-size:.9rem;line-height:1.35;display:flex;flex-direction:column;gap:.5rem;min-width:0;animation:in .45s var(--ease) backwards}
+.art{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:.4rem;overflow:hidden;background:var(--card);box-shadow:0 .6rem 1.2rem -.6rem #000;transition:transform .25s var(--ease)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}.art i{position:absolute;right:.35rem;bottom:.35rem;font-style:normal;font-size:.8rem;background:#0b1622e6;color:var(--acc);padding:.1rem .45rem;border-radius:.25rem}
+@media(hover:hover){.tile:hover .art{transform:translateY(-.35rem)}.tile:hover{color:var(--acc)}}
+.skel{aspect-ratio:2/3;border-radius:.4rem;background:var(--card);animation:pulse 1.1s ease-in-out infinite alternate}
+dialog{background:var(--card);color:var(--fg);border:0;border-radius:.6rem;padding:1.25rem;width:min(32rem,calc(100% - 2rem));max-height:85vh;overscroll-behavior:contain}
+dialog[open]{animation:in .3s var(--ease)}dialog::backdrop{background:#050b12cc}dialog h2{margin:0 0 1rem;font-size:1.3rem;line-height:1.25}
+dialog ol{padding:0;margin:0 0 1rem;list-style:none}dialog li{display:flex;gap:.75rem;align-items:center;padding:.4rem 0}dialog li img{width:2.5rem;height:3.5rem;object-fit:cover;border-radius:.25rem}
+#list.banner{grid-template-columns:repeat(auto-fill,minmax(min(24rem,100%),1fr));gap:1.25rem}.banner .art{aspect-ratio:16/5}.banner .tile{font-size:1rem}
+#list.compact{grid-template-columns:minmax(0,1fr);gap:.35rem}.compact .tile{flex-direction:row;align-items:center;gap:.75rem;background:var(--card);padding:.4rem .75rem .4rem .4rem}
+.compact img{width:2.5rem;height:2.5rem;object-fit:cover;border-radius:.25rem;flex:none}.compact .tile span{flex:1;min-width:0}.compact small{color:var(--mut);font-weight:400;font-size:.8rem;text-align:right}
+footer{color:var(--mut);font-size:.8rem;margin-top:3rem}[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translateY(.75rem)}}@keyframes pulse{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Franchise <span>Counter</span></h1><p>Seasons, movies and OVAs count as one. Enter any public AniList username.</p>
+<form id="f"><input id="u" placeholder="AniList username" autocapitalize="off" autocomplete="off" required><button id="go">Count</button></form>
+<fieldset id="show"><legend>Show</legend>
+<label><input type="radio" name="show" value="started" checked><span>All except planning</span></label>
+<label><input type="radio" name="show" value="completed"><span>Only completed</span></label>
+<label><input type="radio" name="show" value="planning"><span>Only planning</span></label>
+<label><input type="radio" name="show" value="all"><span>Everything</span></label></fieldset>
+<p id="msg" role="status"></p>
+<div id="wait" aria-hidden="true" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,42%),1fr));gap:1rem"></div>
+<section id="res" hidden>
+<div class="stats"><div><b id="nf"></b>franchises</div><div><b id="ne"></b>list entries</div></div>
+<div class="bar"><input id="q" type="search" placeholder="Search titles" aria-label="Search titles"><select id="view" aria-label="View"><option value="grid">Grid</option><option value="banner">Banners</option><option value="compact">Compact list</option></select><select id="sort" aria-label="Sort"><option value="az">A to Z</option><option value="big">Most entries</option></select><button id="share">Share</button><button id="copy">Copy list</button></div>
+<div id="list"></div></section>
+<dialog id="dlg"><h2 id="dt"></h2><ol id="dl"></ol><form method="dialog"><button>Close</button></form></dialog>
+<footer>Uses the public AniList API. Not affiliated with AniList. Grouping is automatic and can be wrong for crossovers.</footer>
+</main><script>
+const $=id=>document.getElementById(id);
+const Q=`query($n:String,$c:Int){MediaListCollection(userName:$n,type:ANIME,chunk:$c,perChunk:500){hasNextChunk lists{entries{status mediaId media{format title{english romaji} coverImage{large} bannerImage startDate{year month} relations{edges{relationType node{id type format title{english romaji} coverImage{large} bannerImage startDate{year month}}}}}}}}}`;
+const LINK=['SEQUEL','PREQUEL','PARENT','SIDE_STORY','SPIN_OFF','ALTERNATIVE','SUMMARY','COMPILATION','CONTAINS'];
+let text='',user='',rows=[],list=null;
+const KEEP={started:s=>s!=='PLANNING',completed:s=>s==='COMPLETED'||s==='REPEATING',planning:s=>s==='PLANNING',all:()=>true};
+const mode=()=>document.querySelector('[name=show]:checked').value;
+function apply(){
+ rows=group(list,KEEP[mode()]);
+ const n=rows.reduce((t,x)=>t+x.items.length,0),label=document.querySelector('[name=show]:checked+span').textContent;
+ text=`${user}: ${rows.length} franchises from ${n} entries (${label.toLowerCase()})\n\n`+rows.map((x,i)=>`${i+1}. ${x.n} (${x.items.length})`).join('\n');
+ history.replaceState(null,'','?user='+encodeURIComponent(user)+'&show='+mode());
+ draw();count($('nf'),rows.length);count($('ne'),n);
+}
+const name=m=>m.title.english||m.title.romaji;
+async function load(n){
+ const all=new Map();
+ for(let c=1;;c++){
+  const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:Q,variables:{n,c}})});
+  if(r.status===429) throw new Error('AniList is busy. Wait a minute and try again.');
+  const j=await r.json(),d=j.data&&j.data.MediaListCollection;
+  if(!d) throw new Error(j.errors?j.errors[0].message:'Could not load that list.');
+  d.lists.forEach(l=>l.entries.forEach(e=>all.set(e.mediaId,e)));
+  if(!d.hasNextChunk) return all;
+ }
+}
+function group(map,keep){
+ const p=new Map(),find=x=>{if(!p.has(x))p.set(x,x);while(p.get(x)!==x){p.set(x,p.get(p.get(x)));x=p.get(x)}return x};
+ map.forEach((e,id)=>{find(id);e.media.relations.edges.forEach(r=>{if(r.node.type==='ANIME'&&LINK.includes(r.relationType))p.set(find(r.node.id),find(id))})});
+ const g=new Map();
+ map.forEach((e,id)=>{if(!keep(e.status))return;const k=find(id);if(!g.has(k))g.set(k,[]);g.get(k).push(e.media)});
+ const age=m=>(m.startDate.year||9999)*100+(m.startDate.month||99);
+ const known=new Map();
+ const add=(id,m)=>{const k=find(id);if(!known.has(k))known.set(k,new Map());known.get(k).set(id,m)};
+ map.forEach((e,id)=>{add(id,e.media);e.media.relations.edges.forEach(r=>{if(r.node.type==='ANIME'&&LINK.includes(r.relationType)&&!map.has(r.node.id))add(r.node.id,r.node)})});
+ return [...g].map(([k,a])=>{
+  a.sort((x,y)=>age(x)-age(y));
+  const all=[...known.get(k).values()].sort((x,y)=>age(x)-age(y));
+  const main=all.find(m=>m.format==='TV')||all.find(m=>m.format==='ONA')||a[0];
+  const wide=main.bannerImage||(all.find(m=>m.bannerImage)||{}).bannerImage;
+  return {n:name(main),img:main.coverImage.large,banner:wide||main.coverImage.large,items:a.map(m=>({n:name(m),img:m.coverImage.large}))}
+ }).sort((a,b)=>a.n.localeCompare(b.n));
+}
+const el=(t,s,c)=>{const x=document.createElement(t);if(s!=null)x.textContent=s;if(c)x.className=c;return x};
+const pic=src=>{const i=new Image();i.loading='lazy';i.alt='';i.src=src;return i};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function count(node,to){if(calm){node.textContent=to;return}const t0=performance.now();(function step(t){const k=Math.min(1,Math.max(0,(t-t0)/700));node.textContent=Math.round(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)})(t0)}
+function open(x){$('dt').textContent=x.n;$('dl').replaceChildren(...x.items.map(i=>{const li=el('li');li.append(pic(i.img),el('span',i.n));return li}));$('dlg').showModal()}
+function draw(){
+ const q=$('q').value.trim().toLowerCase();
+ let v=rows.filter(x=>x.items.some(i=>i.n.toLowerCase().includes(q))||x.n.toLowerCase().includes(q));
+ if($('sort').value==='big') v=[...v].sort((a,b)=>b.items.length-a.items.length);
+ const view=$('view').value;$('list').className=view;
+ $('list').replaceChildren(...v.map((x,i)=>{
+  const t=el('button',null,'tile'),size=x.items.length+(x.items.length===1?' entry':' entries');
+  t.type='button';t.style.animationDelay=Math.min(i,20)*30+'ms';t.onclick=()=>open(x);
+  if(view==='compact'){t.append(pic(x.img),el('span',x.n),el('small',size));return t}
+  const art=el('span',null,'art');art.append(pic(view==='banner'?x.banner:x.img));
+  if(x.items.length>1)art.append(el('i',size));
+  t.append(art,el('span',x.n));return t}));
+ if(!v.length)$('list').append(el('p','No titles match.'));
+}
+$('f').onsubmit=async ev=>{
+ ev.preventDefault();user=$('u').value.trim();if(!user)return;
+ $('res').hidden=true;$('go').disabled=true;$('msg').textContent='Loading list...';
+ $('wait').replaceChildren(...Array.from({length:8},()=>el('div',null,'skel')));
+ try{
+  list=await load(user);
+  $('q').value='';$('res').hidden=false;$('msg').textContent='';apply();
+ }catch(e){$('msg').textContent=e.message}
+ $('go').disabled=false;$('wait').replaceChildren();
+};
+$('show').onchange=()=>{if(list&&!$('res').hidden)apply()};
+$('q').oninput=draw;$('sort').onchange=draw;
+$('view').onchange=()=>{try{localStorage.setItem('view',$('view').value)}catch(e){}draw()};
+try{const v=localStorage.getItem('view');if(['grid','banner','compact'].includes(v))$('view').value=v}catch(e){}
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+const copy=(s,done)=>navigator.clipboard.writeText(s).then(()=>$('msg').textContent=done,()=>$('msg').textContent='Could not copy.');
+$('copy').onclick=()=>copy(text,'List copied');
+$('share').onclick=()=>{const s=text.split('\n')[0],url=location.href;
+ if(navigator.share) navigator.share({text:s,url}).catch(()=>{}); else copy(s+' '+url,'Link copied')};
+const params=new URLSearchParams(location.search),pre=params.get('user');
+if(KEEP.hasOwnProperty(params.get('show')))document.querySelector(`[name=show][value=${params.get('show')}]`).checked=true;
+if(pre){$('u').value=pre;$('f').requestSubmit()}
+</script></body></html>
